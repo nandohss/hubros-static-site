@@ -1,10 +1,15 @@
 {
   "applinks": {
-    "apps": [],
     "details": [
       {
-        "appID": "480984255530.com.exemplo.coworking",
-        "paths": ["*"]
+        "appIDs": ["8V5LBY3ZS7.com.hubros.coworking", "8V5LBY3ZS7.nandohss.coworking-product"],
+        "components": [
+          { "/": "/espaco/*", "comment": "Link de compartilhar espaço: abre o app direto no espaço" }
+        ]
+      },
+      {
+        "appID": "8V5LBY3ZS7.com.hubros.coworking",
+        "paths": ["/espaco/*"]
       }
     ]
   }

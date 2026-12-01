@@ -557,7 +557,7 @@ def patch_template(tpl):
                '<span class="esp-pulse-dot" style="width:8px; height:8px; border-radius:9999px; background:#D6BB87; display:block;"></span>',
                'bolinha pulsando do badge')
 
-    # Fernando: "plataforma" -> "Plataforma" (consistência com o cargo do Gabriel)
+    # Fernando: "plataforma" -> "Plataforma" (padrão "Cargo: Descrição" do card)
     tpl = sub1(tpl,
                'CTO — plataforma e experiência do app',
                'CTO: Plataforma e experiência do app',
@@ -655,6 +655,8 @@ def main():
     # verificação de integridade no arquivo final
     tpl2, _, _ = read_template(open(SRC, encoding='utf8').read())
     assert 'CTO: Plataforma' in tpl2
+    # card do Gabriel Machado (CSO) removido do site em 23/11/2026: não pode voltar
+    assert 'Gabriel' not in tpl2 and 'CSO:' not in tpl2
     assert 'esp-reveal' in tpl2 and 'initIfStale' in tpl2
     assert 'overflow-x: hidden' not in tpl2, 'overflow-x:hidden quebra sticky + IntersectionObserver'
     assert 'overflow-x: clip' in tpl2

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Espaço na Hubros</title>
+<meta name="description" content="Veja este espaço e reserve pelo app da Hubros.">
+<meta property="og:title" content="Espaço na Hubros">
+<meta property="og:description" content="Veja este espaço e reserve pelo app da Hubros.">
+<meta property="og:image" content="https://hubros.com.br/logo.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.png">
+<!--
+  LINK DE COMPARTILHAR ESPAÇO: https://hubros.com.br/espaco/<spaceId>/
+  Esta é a página MODELO: a lambda-spaces-controller (share_page.py) copia ela
+  para espaco/<id>/index.html a cada gravação do espaço, trocando só título,
+  descrição e og:image (prévia do link no WhatsApp/Instagram). Mantenha as tags
+  <title>, description e og:* no formato atual. Mudou aqui? As páginas antigas
+  só se atualizam na próxima edição de cada espaço (ou rodando o script de carga).
+  O formato antigo /espaco/?id=<id> continua funcionando (barra antes do "?").
+
+  Quem tem o app instalado nem chega aqui: o iOS (apple-app-site-association)
+  e o Android (.well-known/assetlinks.json) abrem o app direto no espaço.
+  Esta página aparece para quem não tem o app, ou quando o link é aberto
+  dentro de outro app que não repassa links (ex.: navegador do Instagram).
+  Aí ela mostra o espaço e oferece: abrir no app ou baixar. No iPhone, "abrir"
+  é link universal para o outro domínio (www); no Android, intent:// com a Play.
+-->
+<style>
+  :root{--bg:#EFEAE2;--ink:#1A1917;--muted:#4A4740;--card:#FFFFFF;--btn:#111111}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Helvetica,Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .card{width:100%;max-width:380px;text-align:center}
+  .photo{width:100%;aspect-ratio:16/10;border-radius:16px;background:#DDD6CB center/cover no-repeat;margin:0 0 20px;display:none}
+  .brand{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:22px;line-height:28px;margin:0 0 6px}
+  .place{font-size:15px;color:var(--muted);margin:0 0 6px;min-height:0}
+  .price{font-size:15px;color:var(--ink);font-weight:bold;margin:0 0 24px}
+  .hint{font-size:14px;color:var(--muted);line-height:20px;margin:0 0 20px}
+  a.btn{display:block;background:var(--btn);color:#fff;text-decoration:none;font-weight:bold;padding:15px;border-radius:12px;margin-bottom:12px;font-size:16px}
+  a.btn.outline{background:transparent;color:var(--btn);border:1.5px solid var(--btn)}
+  a.btn:focus-visible{outline:3px solid #8A7F6E;outline-offset:2px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="photo" id="photo" role="img" aria-label="Foto do espaço"></div>
+    <p class="brand">Hubros</p>
+    <h1 id="name">Um espaço para você trabalhar</h1>
+    <p class="place" id="place"></p>
+    <p class="price" id="price"></p>
+    <p class="hint" id="hint">Veja os detalhes e reserve pelo app da Hubros.</p>
+    <a class="btn" id="open" href="#">Abrir no app</a>
+    <a class="btn outline" id="ios" href="https://apps.apple.com/br/app/hubros/id6762576263">Baixar na App Store</a>
+    <a class="btn outline" id="android" href="https://play.google.com/store/apps/details?id=br.com.hubros.hubros_app">Baixar no Google Play</a>
+  </main>
+<script>
+(function () {
+  var API = "https://eeq8e0pi6f.execute-api.sa-east-1.amazonaws.com/pro/spaces";
+  var APP_STORE = "https://apps.apple.com/br/app/hubros/id6762576263";
+  var PLAY = "https://play.google.com/store/apps/details?id=br.com.hubros.hubros_app";
+  // /espaco/<id>/ (página gerada pela lambda-spaces-controller) ou /espaco/?id=<id>.
+  var fromPath = (location.pathname.match(/^\/espaco\/([^\/]+)\/?$/) || [])[1];
+  var id = (new URLSearchParams(location.search).get("id") || fromPath || "").trim();
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) id = "";
+
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isAndroid = /android/i.test(ua);
+  var $ = function (x) { return document.getElementById(x); };
+
+  // Abrir no app: no Android, o intent:// abre o app ou cai na Play Store
+  // sozinho; no iPhone, o esquema hubros:// (só funciona com o app instalado).
+  var open = $("open");
+  if (!id) {
+    open.classList.add("hidden");
+  } else if (isAndroid) {
+    open.href = "intent://espaco/" + encodeURIComponent(id) +
+      "#Intent;scheme=hubros;package=br.com.hubros.hubros_app;S.browser_fallback_url=" +
+      encodeURIComponent(PLAY) + ";end";
+  } else if (isIOS) {
+    // Link universal no OUTRO domínio (www <-> sem www): o iPhone só abre o app
+    // em link tocado para domínio diferente da página. Sem o app (ou com versão
+    // antiga), a página recarrega com ?abrir=1 e explica, em vez do erro do
+    // Safari que o hubros:// dava.
+    var other = location.hostname === "www.hubros.com.br" ? "hubros.com.br" : "www.hubros.com.br";
+    open.href = "https://" + other + "/espaco/" + encodeURIComponent(id) + "/?abrir=1";
+    open.textContent = "Já tenho o app: abrir o espaço";
+    if (new URLSearchParams(location.search).get("abrir") === "1") {
+      $("hint").textContent = "O app não abriu por aqui. Instale ou atualize a Hubros na App Store e toque de novo.";
+      $("ios").textContent = "Instalar ou atualizar na App Store";
+    }
+    open.className = "btn outline";
+    $("ios").className = "btn";
+    $("open").parentNode.insertBefore($("ios"), open);
+  } else {
+    open.classList.add("hidden");
+    $("hint").textContent = "Abra este link no celular para ver o espaço no app da Hubros.";
+  }
+  if (isIOS) $("android").classList.add("hidden");
+  if (isAndroid) $("ios").classList.add("hidden");
+
+  if (!id) return;
+  fetch(API + "?spaceId=" + encodeURIComponent(id))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (s) {
+      if (!s || !s.name) return;
+      $("name").textContent = s.name;
+      document.title = s.name + " na Hubros";
+      var place = [s.district, s.city].filter(function (p) { return p && String(p).trim(); }).join(", ");
+      $("place").textContent = place;
+      if (s.imagemUrl && /^https:\/\//.test(s.imagemUrl)) {
+        var ph = $("photo");
+        ph.style.backgroundImage = "url(\"" + s.imagemUrl.replace(/["\\]/g, "") + "\")";
+        ph.style.display = "block";
+        ph.setAttribute("aria-label", "Foto de " + s.name);
+      }
+      // Preço fica no app (lá ele sai do recurso mais barato; aqui ficaria diferente).
+      if (s.listingStatus === "coming_soon") $("price").textContent = "Abre em breve";
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>

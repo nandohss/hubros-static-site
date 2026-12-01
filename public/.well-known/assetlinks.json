@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.hubros.hubros_app",
+      "sha256_cert_fingerprints": [
+        "47:81:C4:7A:FC:26:34:BD:DA:3D:A7:CE:8F:C5:69:8C:EE:F1:3A:DC:61:19:EE:FE:C8:33:2A:B4:AA:58:1E:ED"
+      ]
+    }
+  }
+]
