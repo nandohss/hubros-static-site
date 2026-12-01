@@ -49,7 +49,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy to S3
-        run: aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/ --delete
+        # espaco/<id>/index.html são gravadas pela lambda-spaces-controller (prévia do
+        # link do espaço) e não existem no repo: o --delete não pode apagar.
+        run: aws s3 sync dist/ s3://${{ env.S3_BUCKET }}/ --delete --exclude "espaco/*/*"
 
       # Arquivo da Apple sem extensão: o sync grava como binary/octet-stream.
       # Regrava como JSON (links do app que abrem direto no espaço).

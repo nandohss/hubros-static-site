@@ -12,8 +12,13 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.png">
 <!--
-  LINK DE COMPARTILHAR ESPAÇO: https://hubros.com.br/espaco/?id=<spaceId>
-  (a barra antes do "?" é obrigatória: sem ela o S3 redireciona e perde o id).
+  LINK DE COMPARTILHAR ESPAÇO: https://hubros.com.br/espaco/<spaceId>/
+  Esta é a página MODELO: a lambda-spaces-controller (share_page.py) copia ela
+  para espaco/<id>/index.html a cada gravação do espaço, trocando só título,
+  descrição e og:image (prévia do link no WhatsApp/Instagram). Mantenha as tags
+  <title>, description e og:* no formato atual. Mudou aqui? As páginas antigas
+  só se atualizam na próxima edição de cada espaço (ou rodando o script de carga).
+  O formato antigo /espaco/?id=<id> continua funcionando (barra antes do "?").
 
   Quem tem o app instalado nem chega aqui: o iOS (apple-app-site-association)
   e o Android (.well-known/assetlinks.json) abrem o app direto no espaço.
@@ -55,7 +60,9 @@
   var API = "https://eeq8e0pi6f.execute-api.sa-east-1.amazonaws.com/pro/spaces";
   var APP_STORE = "https://apps.apple.com/br/app/hubros/id6762576263";
   var PLAY = "https://play.google.com/store/apps/details?id=br.com.hubros.hubros_app";
-  var id = (new URLSearchParams(location.search).get("id") || "").trim();
+  // /espaco/<id>/ (página gerada pela lambda-spaces-controller) ou /espaco/?id=<id>.
+  var fromPath = (location.pathname.match(/^\/espaco\/([^\/]+)\/?$/) || [])[1];
+  var id = (new URLSearchParams(location.search).get("id") || fromPath || "").trim();
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) id = "";
 
   var ua = navigator.userAgent || "";
