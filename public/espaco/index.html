@@ -24,7 +24,8 @@
   e o Android (.well-known/assetlinks.json) abrem o app direto no espaço.
   Esta página aparece para quem não tem o app, ou quando o link é aberto
   dentro de outro app que não repassa links (ex.: navegador do Instagram).
-  Aí ela mostra o espaço e oferece: abrir no app (hubros://espaco/<id>) ou baixar.
+  Aí ela mostra o espaço e oferece: abrir no app ou baixar. No iPhone, "abrir"
+  é link universal para o outro domínio (www); no Android, intent:// com a Play.
 -->
 <style>
   :root{--bg:#EFEAE2;--ink:#1A1917;--muted:#4A4740;--card:#FFFFFF;--btn:#111111}
@@ -80,8 +81,17 @@
       "#Intent;scheme=hubros;package=br.com.hubros.hubros_app;S.browser_fallback_url=" +
       encodeURIComponent(PLAY) + ";end";
   } else if (isIOS) {
-    open.href = "hubros://espaco/" + encodeURIComponent(id);
+    // Link universal no OUTRO domínio (www <-> sem www): o iPhone só abre o app
+    // em link tocado para domínio diferente da página. Sem o app (ou com versão
+    // antiga), a página recarrega com ?abrir=1 e explica, em vez do erro do
+    // Safari que o hubros:// dava.
+    var other = location.hostname === "www.hubros.com.br" ? "hubros.com.br" : "www.hubros.com.br";
+    open.href = "https://" + other + "/espaco/" + encodeURIComponent(id) + "/?abrir=1";
     open.textContent = "Já tenho o app: abrir o espaço";
+    if (new URLSearchParams(location.search).get("abrir") === "1") {
+      $("hint").textContent = "O app não abriu por aqui. Instale ou atualize a Hubros na App Store e toque de novo.";
+      $("ios").textContent = "Instalar ou atualizar na App Store";
+    }
     open.className = "btn outline";
     $("ios").className = "btn";
     $("open").parentNode.insertBefore($("ios"), open);
